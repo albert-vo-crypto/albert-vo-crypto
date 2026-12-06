@@ -141,3 +141,26 @@ flowchart LR
 
 - **Agent Trust Registry & Agent Passports:** Accredited issuers post compact JWS attestations (`ES256` key proof-of-possession), computing fail-closed trust levels (`basic`, `verified`, `attested`, `attested_verified`) with Token Status List / Bitstring Status List revocation.
 - **Passport-Bound Grants & Verification:** `POST /v1/authorize` binds grants to an Agent Passport (`SD-JWT VC`) and `cnf.jkt` key thumbprint, verified end-to-end across `make demo-attest` (`PASS`) and `make demo-verify` (`PASS`, `11 passed in 0.78s` adversarial fixtures).
+
+---
+
+## Core Component Details (`react-agent` Stack)
+
+### SPIFFE / SPIRE Workload Identity & NHI
+- **Trust Domain:** `example.org` (SPIRE Server on `127.0.0.1:8081`, SPIRE Agent UDS at `/tmp/spire-agent/public/api.sock`).
+- **Workload Attestation:** `react-agent` attests via Linux kernel `SO_PEERCRED` (`unix:uid:$(id -u)`) and receives an X.509-SVID (`spiffe://example.org/workload/react-agent`).
+
+### Keycloak 26 RFC 8693 Token Exchange STS
+- **Realm & Clients:** `myrealm` on port `8080`/`8082` with `--features=token-exchange-standard:v2`.
+  - Public client: `react-agent-client`
+  - Confidential client: `agentgateway` (`standard.token.exchange.enabled=true`)
+  - Target audience client: `api://surrealdb`
+- **Delegation Claims:** Issues downstream tokens containing `aud: ["api://surrealdb"]`, `act: {"sub": "react-agent"}`, and SurrealDB routing claims (`ns: "main"`, `db: "main"`, `ac: "keycloak_jwt"`).
+
+### Agentgateway Enterprise MCP Server (`:8088/mcp`)
+- Validates inbound JWTs against Keycloak's JWKS, enforcing audience (`agentgateway`) and scope (`mcp.tools.execute`).
+- Routes JSON-RPC `tools/call` requests to downstream MCP servers (`surrealdb_mcp_server.py`).
+
+### SurrealDB Hardened RLS (`:8000`)
+- Configured with `DEFINE ACCESS keycloak_jwt ON DATABASE TYPE RECORD WITH JWT` pointing to Keycloak's JWKS.
+- Enforces row-level permissions (`WHERE id = $auth OR $token.act.sub = "react-agent"`), ensuring neither rogue agents nor mismatched-audience tokens can query data.
