@@ -526,6 +526,44 @@ The architecture supports row-level security (RLS) on **SurrealDB** (with embedd
 
 
 
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Alice as Human User (alice)
+    participant Agent as React Agent (SPIRE Attested)
+    participant Spire as SPIRE Agent (/tmp/spire-agent/public/api.sock)
+    participant Gateway as Agentgateway (Port 8088 /mcp)
+    participant SurrealMCP as SurrealDB MCP Server (surrealdb_mcp_server.py)
+    participant Keycloak as Keycloak 26 STS (Port 8082)
+    participant SurrealDB as SurrealDB (Port 8000)
+
+    Note over Agent,Spire: 1. Zero-Trust Kernel Attestation
+    Agent->>Spire: Fetch Workload SVID (unix:uid:1000)
+    Spire-->>Agent: X.509-SVID (spiffe://example.org/workload/react-agent)
+
+    Note over Alice,Keycloak: 2. End-User Interactive Login
+    Alice->>Keycloak: POST /protocol/openid-connect/token (react-agent-client)
+    Keycloak-->>Agent: Subject Token (aud: ["agentgateway", "account"], azp: react-agent-client)
+
+    Note over Agent,Gateway: 3. MCP Tool Invocation over Modern Streamable-HTTP
+    Agent->>Gateway: POST /mcp (tool: surrealdb_surrealdb_query)<br/>Authorization: Bearer <Subject_Token>
+
+    Note over Gateway,SurrealMCP: 4. Gateway Tool Delegation
+    Gateway->>SurrealMCP: JSON-RPC tools/call (surrealdb_query)<br/>passes inbound Subject_Token
+
+    Note over SurrealMCP,Keycloak: 5. RFC 8693 Token Exchange (Delegation)
+    SurrealMCP->>Keycloak: POST /protocol/openid-connect/token<br/>grant_type=token-exchange, audience=api://surrealdb, client=agentgateway
+    Keycloak-->>SurrealMCP: Downstream Token (aud: api://surrealdb, act: {sub: react-agent}, ns: main, db: main)
+
+    Note over SurrealMCP,SurrealDB: 6. Authenticated Database Execution
+    SurrealMCP->>SurrealDB: POST /sql (Authorization: Bearer <Downstream_Token>)
+    SurrealDB->>SurrealDB: Validate Keycloak JWKS & RLS ($auth == user.sub, $token.actor_sub == react-agent)
+    SurrealDB-->>SurrealMCP: Query Result
+    SurrealMCP-->>Gateway: MCP Tool Result
+    Gateway-->>Agent: MCP JSON-RPC Response (isError: false)
+```
+
 ### SurrealDB MCP Server Architecture
 
 1. **MCP Server Daemon (`surrealdb_mcp_server.py`)**:
