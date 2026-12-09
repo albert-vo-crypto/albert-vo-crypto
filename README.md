@@ -25,6 +25,8 @@
 
 ## Architecture Overview
 
+![SPIFFE/SPIRE Agentic NHI Architecture](SPIFFE1.png)
+
 End-to-end Zero-Trust identity, delegation, and verification stack for autonomous AI agents and Model Context Protocol (MCP) tool execution:
 
 ```text
@@ -522,42 +524,7 @@ Test suite coverage:
 
 The architecture supports row-level security (RLS) on **SurrealDB** (with embedded `SurrealKV` storage) via a dedicated **SurrealDB MCP Server** using RFC 8693 delegated access tokens through **Agentgateway**:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Alice as Human User (alice)
-    participant Agent as React Agent (SPIRE Attested)
-    participant Spire as SPIRE Agent (/tmp/spire-agent/public/api.sock)
-    participant Gateway as Agentgateway (Port 8088 /mcp)
-    participant SurrealMCP as SurrealDB MCP Server (surrealdb_mcp_server.py)
-    participant Keycloak as Keycloak 26 STS (Port 8082)
-    participant SurrealDB as SurrealDB (Port 8000)
 
-    Note over Agent,Spire: 1. Zero-Trust Kernel Attestation
-    Agent->>Spire: Fetch Workload SVID (unix:uid:1000)
-    Spire-->>Agent: X.509-SVID (spiffe://example.org/workload/react-agent)
-
-    Note over Alice,Keycloak: 2. End-User Interactive Login
-    Alice->>Keycloak: POST /protocol/openid-connect/token (react-agent-client)
-    Keycloak-->>Agent: Subject Token (aud: ["agentgateway", "account"], azp: react-agent-client)
-
-    Note over Agent,Gateway: 3. MCP Tool Invocation over Modern Streamable-HTTP
-    Agent->>Gateway: POST /mcp (tool: surrealdb_surrealdb_query)<br/>Authorization: Bearer <Subject_Token>
-
-    Note over Gateway,SurrealMCP: 4. Gateway Tool Delegation
-    Gateway->>SurrealMCP: JSON-RPC tools/call (surrealdb_query)<br/>passes inbound Subject_Token
-
-    Note over SurrealMCP,Keycloak: 5. RFC 8693 Token Exchange (Delegation)
-    SurrealMCP->>Keycloak: POST /protocol/openid-connect/token<br/>grant_type=token-exchange, audience=api://surrealdb, client=agentgateway
-    Keycloak-->>SurrealMCP: Downstream Token (aud: api://surrealdb, act: {sub: react-agent}, ns: main, db: main)
-
-    Note over SurrealMCP,SurrealDB: 6. Authenticated Database Execution
-    SurrealMCP->>SurrealDB: POST /sql (Authorization: Bearer <Downstream_Token>)
-    SurrealDB->>SurrealDB: Validate Keycloak JWKS & RLS ($auth == user.sub, $token.actor_sub == react-agent)
-    SurrealDB-->>SurrealMCP: Query Result
-    SurrealMCP-->>Gateway: MCP Tool Result
-    Gateway-->>Agent: MCP JSON-RPC Response (isError: false)
-```
 
 ### SurrealDB MCP Server Architecture
 
@@ -885,3 +852,12 @@ test_nhi_pentest.py::test_vector_5_session_termination_coupling PASSED   [100%]
 - `tests/agent-contract.mjs`: **PASS** (`agent operating contract: bilingual clause, idempotent append, default prompts and custom prompt runtime append without duplication`).
 - `tests/agent-migration.mjs`: Returned `403 {"error":"Authorization acknowledgement required"}` on the fresh workbench instance (expected until legal notice acknowledgement is completed).
 
+
+---
+
+## RFC 8693 Token Exchange NHI Pen Test Results
+
+- **Full End-to-End Demo & Walkthrough:** [AGENTIC_NHI_DEMO_with_RFC_8693_Token_Exchange.md](https://github.com/albert-vo-crypto/react-agent/blob/main/AGENTIC_NHI_DEMO_with_RFC_8693_Token_Exchange.md)
+- **Pytest NHI Security Vectors (`test_nhi_pentest.py`):** **5/5 PASSED** (Scope Escalation, Audience Confinement, `act.sub` Forgery, SPIRE UID Spoofing, Session Termination Coupling).
+- **SPIRE + Keycloak + Agentgateway E2E (`test_keycloak_spire_agentgateway_e2e.py`):** **7/7 PASSED** (Workload Attestation, Unauthorized SVID Fetch, Positive Token Exchange & MCP Tool Execution, Delegation Audit Trail, Audience Mismatch, Scope Escalation, Session Expiration Coupling).
+- **Promptfoo Confused-Deputy Eval (`promptfoo.yaml`):** **10/10 PASSED (100%)** against `http://localhost:8088/mcp`.
