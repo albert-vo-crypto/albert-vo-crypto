@@ -74,6 +74,8 @@ End-to-end Zero-Trust identity, delegation, and verification stack for autonomou
 
 ## Automated Security & Confused-Deputy Verification
 
+**Executed by:** Albert Vo
+
 All critical Non-Human Identity (NHI) boundaries are continuously validated against live infrastructure:
 
 - **Pytest NHI Security Vectors (`5/5 PASSED`)**:
@@ -3142,6 +3144,7 @@ Product ownership: Grantex is owned by Orchestrum Technologies LLP. Inventor and
 # Grantex Execution & Security Verification Summary
 
 **Date:** 2026-12-05  
+**Executed by:** Albert Vo  
 **Repository:** `https://github.com/albert-vo-crypto/grantex` (`/home/dev1/grantex`)
 
 ---
