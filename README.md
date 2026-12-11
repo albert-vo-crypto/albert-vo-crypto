@@ -3398,3 +3398,46 @@ cd /home/dev1/grantex && make demo-verify
 
 demo-verify: PASS
 ```
+
+---
+
+### Unified Stack Verification Output (Executed by: Albert Vo)
+
+#### 1. Unified `pytest` (`test_keycloak_spire_agentgateway_e2e.py` + `test_nhi_pentest.py`)
+```bash
+cd /home/dev1/react-agent && PYTHONPATH=. pytest -v tests/test_keycloak_spire_agentgateway_e2e.py test_nhi_pentest.py
+```
+```text
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_01_spire_workload_attestation PASSED [  8%]
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_02_unauthorized_svid_fetch PASSED [ 16%]
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_03_positive_token_exchange_and_mcp_tool_execution PASSED [ 25%]
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_04_delegation_audit_trail_validation PASSED [ 33%]
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_05_security_regression_audience_mismatch PASSED [ 41%]
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_06_security_regression_scope_escalation PASSED [ 50%]
+tests/test_keycloak_spire_agentgateway_e2e.py::TestKeycloakSpireAgentgatewayE2E::test_07_security_regression_session_expiration_coupling PASSED [ 58%]
+test_nhi_pentest.py::test_vector_1_scope_escalation_rejected PASSED      [ 66%]
+test_nhi_pentest.py::test_vector_2_audience_confinement_rejected PASSED  [ 75%]
+test_nhi_pentest.py::test_vector_3_actor_claim_forgery_rejected PASSED   [ 83%]
+test_nhi_pentest.py::test_vector_4_spire_uid_spoofing_rejected PASSED    [ 91%]
+test_nhi_pentest.py::test_vector_5_session_termination_coupling PASSED   [100%]
+
+============================== 12 passed in 2.57s ==============================
+```
+
+#### 2. Promptfoo 10-Case NHI Pen-Test (`promptfoo.yaml`)
+```bash
+PROMPTFOO_DISABLE_TELEMETRY=true promptfoo eval -c /home/dev1/react-agent/promptfoo.yaml --no-cache
+```
+- **Result:** `✓ 10 passed, 0 failed, 0 errors (100%)`
+
+#### 3. MCP Inspector CLI
+```bash
+npx -y @modelcontextprotocol/inspector --cli http://localhost:8088/mcp --method tools/list
+```
+- **Result:** `{"tools": []}` (`EXIT_CODE=0`)
+
+#### 4. Grantex Wallet & Spend Controls E2E (`vitest`)
+```bash
+cd /home/dev1/grantex && npx vitest run tests/e2e/wallet-spend-controls.test.ts
+```
+- **Result:** `1 passed` in `1.00s` (`EXIT_CODE=0`)
