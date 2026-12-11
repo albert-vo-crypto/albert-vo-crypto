@@ -3366,3 +3366,32 @@ agent setup.
 Grantex is owned by Orchestrum Technologies LLP. Inventor and owner: Sanjeev
 Kumar. Contact: mishra.sanjeev@gmail.com or sanjeev@orchestrum.in.
 
+
+### Demo Run: Wallet Spend Controls & Passport-Bound Verification (`REDACTED` JWTs)
+
+#### 1. `tests/e2e/wallet-spend-controls.test.ts`
+```bash
+cd /home/dev1/grantex && npx vitest run tests/e2e/wallet-spend-controls.test.ts --reporter=verbose
+```
+```text
+ ✓ tests/e2e/wallet-spend-controls.test.ts > layered agent prepaid-wallet governance E2E > enforces organization, principal, group, wallet, assignment, approval, reload, and audit controls 670ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  978ms
+```
+
+#### 2. `make demo-verify`
+```bash
+cd /home/dev1/grantex && make demo-verify
+```
+```text
+[08] agent registered                                     live    ag_01M9JSWR0GHQMVHHA8N9ZG09GR did:grantex:ag_01M9JSWR0GHQMVHHA8N9ZG09GR
+[11] grantex-attest: key_proved                           live    possession_proved_at=2026-12-11T15:00:09.272Z status=active thumbprint=OdS_4fIQPlH5rtfORf729g4F9BEFz2KDYfKwBaCbmZk
+[21] grant issued, bound to the passport                  live    grnt_01M9JSWT5DMGQJN7F8GEG33GTC aud=https://merchant.example/checkout cnf.jkt=OdS_4fIQPlH5rtfORf729g4F9BEFz2KDYfKwBaCbmZk passport.id=att_01M9JSWSQB98JGGAEAQ79DX6W7 acceptance idx=3558
+[22] verify(): passport, grant, statuses, key binding, request verifier ok=true level=attested tier=A
+[25] verify() after revocation                            verifier ok=false denial=passport_revoked (passport.status=passport_revoked)
+[27] adversarial fixtures denied with their Appendix C codes verifier 11 passed in 0.67s
+
+demo-verify: PASS
+```
