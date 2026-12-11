@@ -3179,3 +3179,68 @@ Product ownership: Grantex is owned by Orchestrum Technologies LLP. Inventor and
 - **Go SDK**: Go (`>= 1.26.1`) is not installed on this host.
 - **25 Vitest E2E suites**: Require building workspace packages (`@grantex/sdk`) before running.
 
+
+### Captured Output: `make demo-attest` & `make demo-verify`
+
+#### `make demo-attest` (`EXIT_CODE=0`)
+```text
+node scripts/demo-attest.mjs
+[01] database created for this run                        live    demo_attest_0a4d48a2
+[02] mock issuer serving JWKS and status lists            fixture http://127.0.0.1:43927 ttl=5s
+[03] mock issuer keys read                                fixture https://mock-issuer.example kid=mock-issuer-wdNl93uafltsJzMs
+[04] registry (auth service) healthy                      live    http://127.0.0.1:40189 as https://registry.example; migrations applied at startup
+[05] mock issuer accredited for agent.identity, provider.entity live    issuer aiss_01M94S0W703W66XFGFTHKY1SRT status=active
+[06] developer signed up (sandbox)                        live    dev_01M94S0W7F3FJWAHJCZR6SNWN8
+[07] provider registered (the agent's developer)          live    did:web:provider.example trust_level=basic
+[08] agent registered                                     live    ag_01M94S0W83HBDS81QFV2PX19DN did:grantex:ag_01M94S0W83HBDS81QFV2PX19DN
+[09] agent key generated (ES256, P-256)                   local   thumbprint vYEgRuom_7F60SgYW3YuUGXPZoN9fCXYOgnUVo_SYS0
+[10] grantex-attest: key_added                            live    status=pending thumbprint=vYEgRuom_7F60SgYW3YuUGXPZoN9fCXYOgnUVo_SYS0
+[11] grantex-attest: key_proved                           live    possession_proved_at=2026-12-06T04:15:33.923Z status=active thumbprint=vYEgRuom_7F60SgYW3YuUGXPZoN9fCXYOgnUVo_SYS0
+[12] grantex-attest: issuer                               fixture issuer_id=https://mock-issuer.example scopes=urn:grantex:tm:agent.identity|urn:grantex:tm:provider.entity
+[13] grantex-attest: attestation_issued                   fixture attestation_type=urn:grantex:tm:agent.identity external_credential_hash=sha-256:op0KzBAGTxDyfsR3sDAg_nLqERL5JDrYGOyLWIIyW44 external_credential_id=ppt_01M94S0XS2H07WNCSHWD4TSBK4 issuer=https://mock-issuer.example issuer_attestation_id=att_01M94S0XS2957B0M22VH0DCSY6
+[14] grantex-attest: attestation_ingested                 live    id=ratt_01M94S0Y1XCBQ20P2AHFCGNMRW state=accepted type=urn:grantex:tm:agent.identity
+[15] grantex-attest: attestation_issued                   fixture attestation_type=urn:grantex:tm:provider.entity external_credential_hash=sha-256:op0KzBAGTxDyfsR3sDAg_nLqERL5JDrYGOyLWIIyW44 external_credential_id=ppt_01M94S0XS2H07WNCSHWD4TSBK4 issuer=https://mock-issuer.example issuer_attestation_id=att_01M94S0XS2957B0M22VH0DCSY6
+[16] grantex-attest: attestation_ingested                 live    id=ratt_01M94S0Y2PWX7S3MBW77V5N7ZK state=accepted type=urn:grantex:tm:provider.entity
+[17] grantex-attest: lookup                               live    agent_did=did:grantex:ag_01M94S0W83HBDS81QFV2PX19DN flags=attestation_expiring level=attested
+[18] public lookup (no API key) shows the level           live    level=attested attestations: agent.identity (mock-issuer.example, exp 2027-01-05), provider.entity (mock-issuer.example, exp 2027-01-05) (1 polls)
+[19] relying-party lookup (API key): acceptance entry     live    https://registry.example/status/attestations/racl_01M94S0Y1VH708ZY4S71B8PV5W idx=28703 VALID
+[20] issuer revokes the passport                          fixture att_01M94S0XS2957B0M22VH0DCSY6 status=invalid
+[21] level dropped; revoked attestations no longer listed live    level=basic attestations: none (10 polls)
+[22] acceptance list shows the attestation revoked        live    idx=28703 INVALID
+
+demo-attest: PASS
+```
+
+#### `make demo-verify` (`EXIT_CODE=0`)
+```text
+node scripts/demo-verify.mjs
+[01] database created for this run                        live    demo_verify_56033dbc
+[02] mock issuer serving JWKS and status lists            fixture http://127.0.0.1:41789 ttl=5s
+[03] mock issuer keys read                                fixture https://mock-issuer.example kid=mock-issuer-XFwscOfPhviad5od
+[04] registry (auth service) healthy                      live    http://127.0.0.1:37453 as https://registry.example; migrations applied at startup
+[05] mock issuer accredited for agent.identity, provider.entity live    issuer aiss_01M94S19YVA93PTJFVY314ZMAT status=active
+[06] developer signed up (sandbox)                        live    dev_01M94S19Z8ZF8VPTKNBEXGRNRH
+[07] provider registered (the agent's developer)          live    did:web:provider.example trust_level=basic
+[08] agent registered                                     live    ag_01M94S19ZSWFQCT04JE9BV8T8R did:grantex:ag_01M94S19ZSWFQCT04JE9BV8T8R
+[09] agent key generated (ES256, P-256)                   local   thumbprint sdayHOPVjG62A7vvNSMUf5HN9d99WXCEbj7Vuhj3kh8
+[10] grantex-attest: key_added                            live    status=pending thumbprint=sdayHOPVjG62A7vvNSMUf5HN9d99WXCEbj7Vuhj3kh8
+[11] grantex-attest: key_proved                           live    possession_proved_at=2026-12-06T04:15:47.887Z status=active thumbprint=sdayHOPVjG62A7vvNSMUf5HN9d99WXCEbj7Vuhj3kh8
+[12] grantex-attest: issuer                               fixture issuer_id=https://mock-issuer.example scopes=urn:grantex:tm:agent.identity|urn:grantex:tm:provider.entity
+[13] grantex-attest: attestation_issued                   fixture attestation_type=urn:grantex:tm:agent.identity external_credential_hash=sha-256:-Y8mu4sVT6EnFAHzXkM4l1gdIIEscW1yQCfAlv33yVQ external_credential_id=ppt_01M94S1BCZWZ8TNEFNKHQHZ68T issuer=https://mock-issuer.example issuer_attestation_id=att_01M94S1BCZS1W520C0NWDNT21H
+[14] grantex-attest: attestation_ingested                 live    id=ratt_01M94S1BPEG2WM8ZQDE24S6TDN state=accepted type=urn:grantex:tm:agent.identity
+[15] grantex-attest: attestation_issued                   fixture attestation_type=urn:grantex:tm:provider.entity external_credential_hash=sha-256:-Y8mu4sVT6EnFAHzXkM4l1gdIIEscW1yQCfAlv33yVQ external_credential_id=ppt_01M94S1BCZWZ8TNEFNKHQHZ68T issuer=https://mock-issuer.example issuer_attestation_id=att_01M94S1BCZS1W520C0NWDNT21H
+[16] grantex-attest: attestation_ingested                 live    id=ratt_01M94S1BQ8MXV3AF9V4D5BNF4Q state=accepted type=urn:grantex:tm:provider.entity
+[17] grantex-attest: lookup                               live    agent_did=did:grantex:ag_01M94S19ZSWFQCT04JE9BV8T8R flags=attestation_expiring level=attested
+[18] grantex-attest: passport_written                     local   file=/tmp/grantex-demo-verify-UV2oId/passport.sd-jwt
+[19] authorization requested with the passport            live    areq_01M94S1BVNHP4NMD1ABNGCZVYH status=?
+[20] principal consent recorded (sandbox approval)        live    areq_01M94S1BVNHP4NMD1ABNGCZVYH code issued
+[21] grant issued, bound to the passport                  live    grnt_01M94S1BVVWNPWCCYMT4W3DDJG aud=https://merchant.example/checkout cnf.jkt=sdayHOPVjG62A7vvNSMUf5HN9d99WXCEbj7Vuhj3kh8 passport.id=att_01M94S1BCZS1W520C0NWDNT21H acceptance idx=46593
+[22] verify(): passport, grant, statuses, key binding, request verifier ok=true level=attested tier=A
+[23] verify(): every check                                verifier attestation.accepted=ok attestation.registered=ok budget.remaining=ok constraints=ok grant.audience=ok grant.signature=ok grant.status=ok issuer.accredited=ok key.binding=ok key.status=ok level=ok passport.signature=ok passport.status=ok request.signature=ok
+[24] issuer revokes the passport                          fixture att_01M94S1BCZS1W520C0NWDNT21H status=invalid
+[25] verify() after revocation                            verifier ok=false denial=passport_revoked (passport.status=passport_revoked)
+[26] registry acceptance entry for the bound grant        live    idx=46593 INVALID; lookup level=basic
+[27] adversarial fixtures denied with their Appendix C codes verifier 11 passed in 0.63s
+
+demo-verify: PASS
+```
