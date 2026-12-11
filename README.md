@@ -3470,3 +3470,29 @@ cd /home/dev1/grantex && bash scripts/revocation-release-test.sh
       Tests  3 passed (3)
    Duration  857ms
 ```
+
+---
+
+### Kubernetes Cluster & SPIRE Control Plane Status (`kagenti-control-plane`)
+
+**Executed by:** Albert Vo
+
+```bash
+kubectl get nodes -o wide
+```
+```text
+NAME                    STATUS   ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION      CONTAINER-RUNTIME
+kagenti-control-plane   Ready    control-plane   293d   v1.32.2   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.17.0-41-generic   containerd://2.0.2
+```
+
+```bash
+kubectl get pods -A | grep -E 'NAMESPACE|spire'
+```
+```text
+NAMESPACE      NAME                                                    READY   STATUS    RESTARTS       AGE
+spire-server   spire-server-0                                          3/3     Running   238 (40h ago)  293d
+spire-server   spire-spiffe-oidc-discovery-provider-74948fd669-n9xp6   3/3     Running   201 (40h ago)  293d
+spire-server   spire-tornjak-frontend-86cbfc597f-qx6s5                 1/1     Running   40 (11d ago)   293d
+spire-system   spire-agent-pwtgv                                       1/1     Running   66 (11d ago)   293d
+spire-system   spire-spiffe-csi-driver-692kh                           2/2     Running   109 (40h ago)  293d
+```
