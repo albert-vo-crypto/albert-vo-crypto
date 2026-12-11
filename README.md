@@ -3441,3 +3441,32 @@ npx -y @modelcontextprotocol/inspector --cli http://localhost:8088/mcp --method 
 cd /home/dev1/grantex && npx vitest run tests/e2e/wallet-spend-controls.test.ts
 ```
 - **Result:** `1 passed` in `1.00s` (`EXIT_CODE=0`)
+
+---
+
+### Emergency Stop E2E Verification (`tests/e2e/emergency-stop.test.ts`)
+
+**Executed by:** Albert Vo
+
+**Requirements to run successfully:**
+- `EMERGENCY_STOP_ENABLED=true` on the `auth-service`
+- `REVOCATION_RELEASE_BASE_URL` and `REVOCATION_RELEASE_DATABASE_URL` pointing to a dedicated local Postgres + Redis + `auth-service` instance (provisioned automatically by `scripts/revocation-release-test.sh`)
+
+```bash
+cd /home/dev1/grantex && bash scripts/revocation-release-test.sh
+```
+
+```text
+ ✓ tests/e2e/emergency-stop.test.ts (3 tests) 543ms
+   ✓ the emergency stop halts every agent under a grant tree (3)
+     ✓ denies every running agent, at every depth and in both modes, within two seconds 213ms
+       (max_ms: 68, latencies_ms: [58,58,58,68], grants_revoked: 5, agents_stopped: 5)
+     ✓ catches a grant delegated while the stop is running 105ms
+       (delegated_during_stop: 1, sweeps: 2, grants_revoked: 3)
+     ✓ with a lockout, refuses new grants until the lockout is lifted 54ms
+       (lockout: true, issuance_frozen -> issuance_unfrozen)
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  857ms
+```
