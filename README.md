@@ -3244,3 +3244,21 @@ node scripts/demo-verify.mjs
 
 demo-verify: PASS
 ```
+
+### Agent Wallets, Spending Controls & Guardrails E2E (`npx vitest run`)
+
+```bash
+npx vitest run \
+  tests/e2e/prepaid-wallets.test.ts \
+  tests/e2e/wallet-spend-controls.test.ts \
+  tests/e2e/budget.test.ts \
+  tests/e2e/policies.test.ts \
+  tests/e2e/emergency-stop.test.ts
+```
+
+- **`tests/e2e/wallet-spend-controls.test.ts`**: **1 passed** (`layered agent prepaid-wallet governance E2E > enforces organization, principal, group, wallet, assignment, approval, reload, and audit controls`).
+- **`tests/e2e/budget.test.ts`**: **20 passed**.
+- **`tests/e2e/policies.test.ts`**: **17 passed**.
+- **`tests/e2e/emergency-stop.test.ts`**: **3 skipped**.
+- **`tests/e2e/prepaid-wallets.test.ts`**: Failed to import `@x402/fetch` in `packages/x402/src/agent.ts`.
+- **Total:** **38 passed | 3 skipped (41 tests)** in `7.26s`.
