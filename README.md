@@ -3519,3 +3519,23 @@ spire-system   spire-spiffe-csi-driver-692kh                           2/2     R
 - **Frontend (`Final/Frontend`, `npm run dev`):** Started on `http://localhost:3000` (HTTP `200`, `reports/stablecoin_frontend.log`).
 - **Backend (`Final/Backend`, `node backend.js`):** Exited with `EADDRINUSE: address already in use :::8082` because port `8082` is occupied by Keycloak (`reports/stablecoin_backend.log`).
 
+
+### Algorithmic-Stablecoin-ERC20 Foundry & Backend Verification
+
+**Executed by:** Albert Vo
+
+- **Local EVM Node (`anvil`):** Running on `127.0.0.1:8545` (`anvil 1.10.1`).
+- **Backend (`Final/Backend/backend.js`):** Running on `8089` (`Backend API Listening on Port: 8089`).
+- **Frontend (`Final/Frontend`):** Running on `http://localhost:3000` (HTTP `200`).
+- **Solidity Unit & Invariant Tests (`forge test -vv`):**
+```text
+Compiling 20 files with Solc 0.8.39
+Solc 0.8.39 finished in 1.47s
+Compiler run successful!
+
+Ran 3 tests for test/N2USDStablecoin.t.sol:N2USDStablecoinTest
+[PASS] test_AggregatorV3Uint256Conversion() (gas: 561)
+[PASS] test_CollateralVaultDepositAndMintInvariant() (gas: 250)
+[PASS] test_PegStabilityBounds() (gas: 234)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 353.97µs (198.47µs CPU time)
+```
