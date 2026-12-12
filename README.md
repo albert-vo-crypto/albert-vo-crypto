@@ -3496,3 +3496,26 @@ spire-server   spire-tornjak-frontend-86cbfc597f-qx6s5                 1/1     R
 spire-system   spire-agent-pwtgv                                       1/1     Running   66 (11d ago)   293d
 spire-system   spire-spiffe-csi-driver-692kh                           2/2     Running   109 (40h ago)  293d
 ```
+
+---
+
+# Algorithmic-Stablecoin-ERC20 Execution Summary
+
+**Date:** 2026-12-11  
+**Repository:** `https://github.com/albert-vo-crypto/Algorithmic-Stablecoin-ERC20` (`/home/dev1/Algorithmic-Stablecoin-ERC20`)
+
+---
+
+## 1. Setup & Dependencies
+- `.gitignore` updated with `.env`, `*.key`, `*.pem`, `*.secret`.
+- `Final/Backend` (`npm i`): `added 154 packages`, `EXIT_CODE=0` (`reports/backend_npm_i.log`).
+- `Final/Frontend` (`npm i`): `added 374 packages`, `EXIT_CODE=0` (`reports/frontend_npm_i.log`).
+
+## 2. Smart Contracts (`Part2`–`Part5`)
+- Verified `Part3/n2USD-Price-Oracle-Demo-SmartContract.sol` uses `uint256 price` in `priceOracle.latestRoundData()`.
+- Note: `anvil` / `forge` are not installed on this host, so local EVM deployment and Solidity unit/invariant tests were not executed.
+
+## 3. Backend & Frontend Services
+- **Frontend (`Final/Frontend`, `npm run dev`):** Started on `http://localhost:3000` (HTTP `200`, `reports/stablecoin_frontend.log`).
+- **Backend (`Final/Backend`, `node backend.js`):** Exited with `EADDRINUSE: address already in use :::8082` because port `8082` is occupied by Keycloak (`reports/stablecoin_backend.log`).
+
